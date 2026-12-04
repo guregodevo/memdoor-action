@@ -22,7 +22,7 @@ jobs:
           local-model: Qwen3-8B-4bit
 ```
 
-That is the whole setup. The action downloads [memdoorllm](https://github.com/guregodevo/janis) (one file, a local model runtime made for this), pulls `Qwen3-8B-4bit` once and caches it, runs it on the runner's 4 CPUs, and points [Memdoor](https://memdoor.ai) at it. A free `ubuntu-latest` runner is enough. The review lands in the job summary.
+That is the whole setup. The action downloads [memdoorllm](https://github.com/guregodevo/memdoorllm) (one file, a local model runtime made for this), pulls `Qwen3-8B-4bit` once and caches it, runs it on the runner's 4 CPUs, and points [Memdoor](https://memdoor.ai) at it. A free `ubuntu-latest` runner is enough. The review lands in the job summary.
 
 ### What it wrote, on real pull requests
 

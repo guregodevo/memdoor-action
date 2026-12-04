@@ -69,7 +69,7 @@ inputs:
     description: 'GH_TOKEN for the run: the workflows that read GitHub (explain-failure reads a failed run''s logs, issue-triage the issue and the labels) use gh with it. The job''s own token by default; what it may do is what the job''s permissions grant'
     default: ${{ github.token }}
   local-model:
-    description: 'No key: a model inside the job, by its mlx-community name (Qwen3-8B-4bit). The action runs it with memdoorllm (github.com/guregodevo/janis, one file) on the runner, caches it and connects it; Linux runners. A free first pass that catches obvious mistakes, not a reviewer: on a CPU, pr-review reviews in one model call and runs nothing to check a finding'
+    description: 'No key: a model inside the job, by its mlx-community name (Qwen3-8B-4bit). The action runs it with memdoorllm (github.com/guregodevo/memdoorllm, one file) on the runner, caches it and connects it; Linux runners. A free first pass that catches obvious mistakes, not a reviewer: on a CPU, pr-review reviews in one model call and runs nothing to check a finding'
     default: ''
 
 outputs:
@@ -151,14 +151,14 @@ runs:
         export CURL_HOME="$RUNNER_TEMP/memdoorllm-curl"
         mkdir -p "$CURL_HOME"
         printf 'retry = 5\nretry-all-errors\nretry-delay = 3\n' > "$CURL_HOME/.curlrc"
-        if [ "$MEMDOORLLM_VERSION" = latest ]; then rel=https://github.com/guregodevo/janis/releases/latest/download
-        else rel=https://github.com/guregodevo/janis/releases/download/$MEMDOORLLM_VERSION; fi
+        if [ "$MEMDOORLLM_VERSION" = latest ]; then rel=https://github.com/guregodevo/memdoorllm/releases/latest/download
+        else rel=https://github.com/guregodevo/memdoorllm/releases/download/$MEMDOORLLM_VERSION; fi
         curl -fsSL --max-time 60 "$rel/install.sh" -o "$RUNNER_TEMP/memdoorllm-install.sh"
         sh "$RUNNER_TEMP/memdoorllm-install.sh"
         # Pulls the model when the cache has none, and returns once it has
         # answered: its first answer (laying the weights out for the CPU) is
         # paid here, not in the review.
-        ~/.local/bin/janis serve --detach --model "$m" --log "$RUNNER_TEMP/memdoorllm.log"
+        ~/.local/bin/memdoorllm serve --detach --model "$m" --log "$RUNNER_TEMP/memdoorllm.log"
         echo "MEMDOOR_LOCAL_MODEL_ID=$m" >> "$GITHUB_ENV"
 
     - name: Run the workflow
