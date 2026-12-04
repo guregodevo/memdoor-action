@@ -1,4 +1,4 @@
-# local-model as a user's job runs it: janis from its release, the model
+# local-model as a user's job runs it: memdoorllm from its release, the model
 # pulled and cached, Memdoor connected to it, pr-review on a change that
 # plants an off-by-one. On a push, Qwen3-0.6B checks the plumbing (the run
 # ends 0 or 2: a review was written); by hand, any model, timed.
@@ -52,8 +52,8 @@ jobs:
           code='${{ steps.review.outputs.exit-code }}'
           {
             echo "### pr-review on \`$MODEL\` inside the job, no key"
-            echo "- total: $(( $(date +%s) - T0 )) s (janis, the model, the review)"
+            echo "- total: $(( $(date +%s) - T0 )) s (memdoorllm, the model, the review)"
             echo "- exit-code: $code (2 = a P0, the planted bug)"
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "--- janis log tail"; grep -v '^repack' "$RUNNER_TEMP/janis.log" | tail -15 || true
+          echo "--- memdoorllm log tail"; grep -v '^repack' "$RUNNER_TEMP/memdoorllm.log" | tail -15 || true
           case "$code" in 0|2) ;; *) echo "::error::the run ended $code, not a written review"; exit 1 ;; esac

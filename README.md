@@ -22,7 +22,7 @@ jobs:
           local-model: Qwen3-8B-4bit
 ```
 
-That is the whole setup. The action downloads [janis](https://github.com/guregodevo/janis) (one file, a local model runtime made for this), pulls `Qwen3-8B-4bit` once and caches it, runs it on the runner's 4 CPUs, and points [Memdoor](https://memdoor.ai) at it. A free `ubuntu-latest` runner is enough. The review lands in the job summary.
+That is the whole setup. The action downloads [memdoorllm](https://github.com/guregodevo/janis) (one file, a local model runtime made for this), pulls `Qwen3-8B-4bit` once and caches it, runs it on the runner's 4 CPUs, and points [Memdoor](https://memdoor.ai) at it. A free `ubuntu-latest` runner is enough. The review lands in the job summary.
 
 ### What it wrote, on real pull requests
 
@@ -201,7 +201,7 @@ The result is in the job summary. Nothing is committed, pushed or posted.
 | `partition` | | Resume an earlier run, or a version for `release-notes` (`${{ github.ref_name }}`) |
 | `stop-at-gate` | `true` | A workflow's approval gate ends the job with exit 3 (nobody in CI can approve); `false` waits for an approval from another door, bounded by `timeout` |
 | `github-token` | the job's token | `GH_TOKEN` for the workflows that read GitHub (`explain-failure`, `issue-triage`); what it may do is what the job's `permissions` grant |
-| `local-model` | | No key: a model inside the job, by its mlx-community name (`Qwen3-8B-4bit`), run with janis. A free first pass; see above |
+| `local-model` | | No key: a model inside the job, by its mlx-community name (`Qwen3-8B-4bit`), run with memdoorllm. A free first pass; see above |
 | `install` | `true` | from memdoor.ai; when it does not answer, `git clone` of the latest release tag and `make install`. `false` uses the `memdoor` already on `PATH` |
 
 ## Outputs and exit codes

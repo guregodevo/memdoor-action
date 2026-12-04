@@ -69,7 +69,7 @@ inputs:
     description: 'GH_TOKEN for the run: the workflows that read GitHub (explain-failure reads a failed run''s logs, issue-triage the issue and the labels) use gh with it. The job''s own token by default; what it may do is what the job''s permissions grant'
     default: ${{ github.token }}
   local-model:
-    description: 'No key: a model inside the job, by its mlx-community name (Qwen3-8B-4bit). The action runs it with janis (github.com/guregodevo/janis, one file) on the runner, caches it and connects it; Linux runners. A free first pass that catches obvious mistakes, not a reviewer: on a CPU, pr-review reviews in one model call and runs nothing to check a finding'
+    description: 'No key: a model inside the job, by its mlx-community name (Qwen3-8B-4bit). The action runs it with memdoorllm (github.com/guregodevo/janis, one file) on the runner, caches it and connects it; Linux runners. A free first pass that catches obvious mistakes, not a reviewer: on a CPU, pr-review reviews in one model call and runs nothing to check a finding'
     default: ''
 
 outputs:
@@ -123,7 +123,7 @@ runs:
         fi
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-    # A model inside the job (local-model): janis, one file, on the runner's
+    # A model inside the job (local-model): memdoorllm, one file, on the runner's
     # CPU; the model cached between runs, served on localhost only; nothing
     # leaves the job.
     - name: Model cache
@@ -131,16 +131,16 @@ runs:
       uses: actions/cache@v4
       with:
         path: ~/.cache/huggingface/hub
-        key: memdoor-janis-${{ runner.os }}-${{ inputs.local-model }}
+        key: memdoor-memdoorllm-${{ runner.os }}-${{ inputs.local-model }}
 
     - name: Local model
       if: inputs.local-model != ''
       shell: bash
       env:
         LOCAL_MODEL: ${{ inputs.local-model }}
-        # janis's latest release: its fixes reach every job without a new
+        # memdoorllm's latest release: its fixes reach every job without a new
         # action release. A tag (v0.1.19) pins one.
-        JANIS_VERSION: latest
+        MEMDOORLLM_VERSION: latest
       run: |
         [ "$RUNNER_OS" = Linux ] || { echo "::error::local-model runs on Linux runners"; exit 1; }
         m=${LOCAL_MODEL#mlx-community/}
@@ -148,17 +148,17 @@ runs:
         # included (through CURL_HOME): one broke mid-stream on 2026-11-12
         # (curl 92, HTTP/2 PROTOCOL_ERROR) and failed the job. The installer
         # is saved to a file first, so a partial script never runs.
-        export CURL_HOME="$RUNNER_TEMP/janis-curl"
+        export CURL_HOME="$RUNNER_TEMP/memdoorllm-curl"
         mkdir -p "$CURL_HOME"
         printf 'retry = 5\nretry-all-errors\nretry-delay = 3\n' > "$CURL_HOME/.curlrc"
-        if [ "$JANIS_VERSION" = latest ]; then rel=https://github.com/guregodevo/janis/releases/latest/download
-        else rel=https://github.com/guregodevo/janis/releases/download/$JANIS_VERSION; fi
-        curl -fsSL --max-time 60 "$rel/install.sh" -o "$RUNNER_TEMP/janis-install.sh"
-        sh "$RUNNER_TEMP/janis-install.sh"
+        if [ "$MEMDOORLLM_VERSION" = latest ]; then rel=https://github.com/guregodevo/janis/releases/latest/download
+        else rel=https://github.com/guregodevo/janis/releases/download/$MEMDOORLLM_VERSION; fi
+        curl -fsSL --max-time 60 "$rel/install.sh" -o "$RUNNER_TEMP/memdoorllm-install.sh"
+        sh "$RUNNER_TEMP/memdoorllm-install.sh"
         # Pulls the model when the cache has none, and returns once it has
         # answered: its first answer (laying the weights out for the CPU) is
         # paid here, not in the review.
-        ~/.local/bin/janis serve --detach --model "$m" --log "$RUNNER_TEMP/janis.log"
+        ~/.local/bin/janis serve --detach --model "$m" --log "$RUNNER_TEMP/memdoorllm.log"
         echo "MEMDOOR_LOCAL_MODEL_ID=$m" >> "$GITHUB_ENV"
 
     - name: Run the workflow
