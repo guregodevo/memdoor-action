@@ -128,7 +128,7 @@ runs:
     # leaves the job.
     - name: Model cache
       if: inputs.local-model != ''
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ~/.cache/huggingface/hub
         key: memdoor-memdoorllm-${{ runner.os }}-${{ inputs.local-model }}
